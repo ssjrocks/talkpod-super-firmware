@@ -31,7 +31,7 @@ make flash      # talkpod-firmware flash --yes build/a36se-fw.kdhx
 ```
 
 `arm-none-eabi-gcc` with newlib nano, `-Os`, sections garbage-collected. Space used: about 60.1 KB of
-63 KB flash at 1.36 (43 KB at 1.0); 6.7 KB of RAM static, plus a 1.5 KB stack reserve. The largest C library
+63 KB flash at 1.37 (43 KB at 1.0); 6.7 KB of RAM static, plus a 1.5 KB stack reserve. The largest C library
 functions are avoided (newlib's `strcmp` alone is 730 bytes).
 
 ## Emulator
@@ -92,6 +92,7 @@ Helpers:
 | `tools/re/call_stock.py` | calls one function of a decrypted stock image in Unicorn and logs its BK4819 / GPIO activity ([stock-firmware.md](stock-firmware.md)) |
 | `tools/re/stockdis.py` | disassembly helper for the stock image; `--all > build/stock.dis` disassembles all of it |
 | `tools/screens.sh` | renders the README's picture, `docs/ui/screens.png`, from the build in the emulator |
+| `tools/midi2tune.py`, `tools/bk2wav.py` | a MIDI file's melody as a tune; what a tune played in the emulator, as a WAV and checked against its data |
 | `tools/mockup.py`, `tools/mkfont.py`, `tools/mkaafont.py` | the first UI design sketches, bitmap and anti-aliased font tables |
 | `tools/encrypt.c` | `.kdhx` scrambling |
 
@@ -116,7 +117,7 @@ instruments or checked in the emulator.
 | UV-K5 messages | send, receive, receipts in the emulator |
 | POCSAG pager | with a HackRF: the radio's pages decoded by multimon-ng, a HackRF's pages received (1.28–1.30) |
 | Morse | every element and gap to the millisecond in the emulator |
-| Tunes | every note of both voices, and the on-air lead and tail, in the emulator (1.36) |
+| Tunes | every note of both voices, the pitch along each glide, and the on-air lead and tail, in the emulator (`tools/bk2wav.py --check`, 1.37) |
 | Scrambler, fixed (UV-K5 types) | heard on another radio (types 1, 2): weak |
 | Rolling scrambler | heard on another radio (without the key); burst and glide against `tools/roll.py` |
 | Menu categories, A/B panels | emulator (1.34) |

@@ -1,4 +1,4 @@
-/* Tunes: short melodies for fun (a few notes to about 10 s) on the BK4819's tone generator, through the
+/* Tunes: short melodies for fun (a second to about 15 s) on the BK4819's tone generator, through the
  * speaker, or on the transmitter as an audio tone on the FM carrier, as Morse is sent (src/morse.c): the
  * channel's CTCSS / DCS go with it, Roger and Tail cut don't, and the carrier comes up LEAD_MS first for
  * receivers' squelch and repeaters.
@@ -7,9 +7,11 @@
  * note's pitch over this one, without a gap), then the length in 10 ms. A note that doesn't glide ends
  * with GAP_MS of silence, so repeated notes are heard as two. A tune may have a second voice (a bass) on
  * the chip's second tone generator, in the same form and keeping its own time; tone 2's register is the
- * modem's bit rate too, so the modem is set up again afterwards. The tunes are public domain, made up
- * here (Ta-da!, Level up, Sad trombone, Boing), or the user's own (Keyboard jam, from a MIDI recording
- * by tools/midi2tune.py: channels 16 and 7, the bass two octaves up, 1.25 x the tempo). */
+ * modem's bit rate too, so the modem is set up again afterwards. The tunes: the user's own (Keyboard jam,
+ * from a MIDI recording by tools/midi2tune.py: channels 16 and 7, the bass two octaves up, 1.25 x the
+ * tempo), Colonel Bogey (by midi2tune.py from a flute arrangement: 21.4-37.5 s, 12 semitones up, 1.1 x),
+ * the opening of the Super Mario Bros. theme (Koji Kondo, Nintendo), Ode to joy, Fur Elise, and two made
+ * up here (Sad trombone, Boing). */
 #include "tune.h"
 #include "bk4819.h"
 #include "board.h"
@@ -42,15 +44,31 @@ static const uint8_t t_jam_bass[] = {
     65, 7, 0, 13, 65, 7, 0, 13, 65, 7, 0, 13, 65, 7, 0, 13, 65, 7, 0, 13,
     65, 20, 64, 7, 0, 13, 64, 7,
 };
-static const uint8_t t_tada[] = {72, 8, 76, 8, 79, 8, 0, 4, 84, 60};
-static const uint8_t t_levelup[] = {72, 6, 76, 6, 79, 6, 84, 6, 88, 6, 91, 6, 96, 30};
-static const uint8_t t_charge[] = {67, 15, 72, 15, 76, 15, 79, 30, 76, 15, 79, 60};
-static const uint8_t t_shave[] = {72, 40, 67, 20, 67, 20, 69, 40, 67, 40, 0, 40, 71, 40, 72, 40};
+/* Colonel Bogey (Alford, 1914), the second half of its first strain, an octave up as it is whistled */
+static const uint8_t t_bogey[] = {
+    86, 24, 83, 13, 0, 85, 83, 24, 84, 24, 86, 25, 95, 12, 0, 37, 95, 12, 0, 36,
+    91, 98, 86, 24, 83, 12, 0, 85, 83, 25, 84, 24, 83, 24, 86, 13, 0, 36, 86, 12,
+    0, 37, 84, 97, 84, 25, 81, 12, 0, 85, 88, 24, 90, 25, 88, 24, 91, 24, 86, 13,
+    0, 85, 86, 24, 84, 24, 83, 25, 81, 24, 88, 49, 79, 24, 78, 25, 86, 48, 90, 25,
+    91, 97,
+};
+/* the Super Mario Bros. theme's opening, six bars at 140 ms an eighth */
+static const uint8_t t_mario[] = {
+    76, 14, 76, 14, 0, 14, 76, 14, 0, 14, 72, 14, 76, 28,
+    79, 28, 0, 28, 67, 28, 0, 28,
+    72, 42, 67, 14, 0, 28, 64, 42, 69, 28, 71, 28, 70, 14, 69, 28,
+    67, 19, 76, 19, 79, 18, 81, 28, 77, 14, 79, 14,
+    0, 14, 76, 28, 72, 14, 74, 14, 71, 42,
+};
 static const uint8_t t_trombone[] = {
     70 | G, 40, 69, 10, 69 | G, 40, 68, 10, 68 | G, 40, 67, 10,
     67 | G, 8, 66 | G, 8, 67 | G, 8, 66 | G, 8, 67 | G, 8, 66 | G, 8, 67 | G, 8, 66 | G, 8, 67 | G, 8, 66, 30,
 };
-static const uint8_t t_boing[] = {60 | G, 12, 84 | G, 25, 60, 5};
+/* a spring: a quick pluck up, then seven wobbles of 0.1 s, each narrower, settling on G4 */
+static const uint8_t t_boing[] = {
+    48 | G, 4, 79 | G, 5, 57 | G, 5, 78 | G, 5, 59 | G, 5, 76 | G, 5, 61 | G, 5, 75 | G, 5, 62 | G, 5,
+    73 | G, 5, 63 | G, 5, 72 | G, 5, 64 | G, 5, 70 | G, 5, 65 | G, 5, 68 | G, 6, 66 | G, 6, 67, 18,
+};
 static const uint8_t t_ode[] = {
     76, 35, 76, 35, 77, 35, 79, 35, 79, 35, 77, 35, 76, 35, 74, 35,
     72, 35, 72, 35, 74, 35, 76, 35, 76, 52, 74, 18, 74, 70,
@@ -59,16 +77,6 @@ static const uint8_t t_elise[] = {
     76, 15, 75, 15, 76, 15, 75, 15, 76, 15, 71, 15, 74, 15, 72, 15, 69, 30, 0, 15,
     60, 15, 64, 15, 69, 15, 71, 30, 0, 15, 64, 15, 68, 15, 71, 15, 72, 30, 0, 15,
     64, 15, 76, 15, 75, 15, 76, 15, 75, 15, 76, 15, 71, 15, 74, 15, 72, 15, 69, 45,
-};
-static const uint8_t t_birthday[] = {
-    67, 30, 67, 10, 69, 40, 67, 40, 72, 40, 71, 80,
-    67, 30, 67, 10, 69, 40, 67, 40, 74, 40, 72, 80,
-    67, 30, 67, 10, 79, 40, 76, 40, 72, 40, 71, 40, 69, 80,
-    77, 30, 77, 10, 76, 40, 72, 40, 74, 40, 72, 80,
-};
-static const uint8_t t_twinkle[] = {
-    72, 30, 72, 30, 79, 30, 79, 30, 81, 30, 81, 30, 79, 60,
-    77, 30, 77, 30, 76, 30, 76, 30, 74, 30, 74, 30, 72, 60,
 };
 
 typedef struct {
@@ -79,9 +87,8 @@ typedef struct {
 #define T(name, a) {name, a, 0, sizeof a / 2, 0}
 #define T2(name, a, b) {name, a, b, sizeof a / 2, sizeof b / 2}
 static const tune_t tunes[] = {
-    T2("Keyboard jam", t_jam, t_jam_bass), T("Ta-da!", t_tada), T("Level up", t_levelup), T("Charge!", t_charge), T("Shave & haircut", t_shave),
-    T("Sad trombone", t_trombone), T("Boing", t_boing), T("Ode to joy", t_ode), T("Fur Elise", t_elise),
-    T("Happy birthday", t_birthday), T("Twinkle twinkle", t_twinkle),
+    T2("Keyboard jam", t_jam, t_jam_bass), T("Colonel Bogey", t_bogey), T("Mario Bros.", t_mario),
+    T("Ode to joy", t_ode), T("Fur Elise", t_elise), T("Sad trombone", t_trombone), T("Boing", t_boing),
 };
 #define TUNES ((int)(sizeof tunes / sizeof tunes[0]))
 
